@@ -57,8 +57,8 @@ block(0,14,15,2.2,3); block(-8,-7,4,4,2.4); block(8,7,4,4,2.4);
 block(-8,8,3,3,1.8); block(8,-8,3,3,1.8);
 for (const [x,z] of [[-23,-22],[23,-22],[-23,22],[23,22]]) block(x,z,3,3,4,crateMat);
 
-const loader = new TDSLoader();
 const loadModel = (relativePath:string) => new Promise<THREE.Group>((resolve,reject) => {
+  const loader = new TDSLoader();
   const slash = relativePath.lastIndexOf('/');
   loader.setResourcePath(ASSET_ROOT + relativePath.slice(0, slash + 1));
   loader.load(ASSET_ROOT + relativePath, (object) => {

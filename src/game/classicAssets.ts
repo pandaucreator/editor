@@ -63,7 +63,7 @@ async function buildModel(
       uvs: object.uvs ?? undefined,
     });
     const material = new pc.StandardMaterial();
-    material.diffuse = tint?.clone() ?? new pc.Color(1, 1, 1);
+    material.diffuse = tint ? new pc.Color(tint.r, tint.g, tint.b) : new pc.Color(1, 1, 1);
     material.diffuseMap = texture;
     material.useLighting = true;
     material.metalness = 0.08;
@@ -76,9 +76,9 @@ async function buildModel(
     });
     part.setLocalPosition(object.x, object.y, object.z);
     part.setLocalEulerAngles(
-      object.rotationX * pc.math.RAD_TO_DEG,
-      object.rotationY * pc.math.RAD_TO_DEG,
-      object.rotationZ * pc.math.RAD_TO_DEG,
+      object.rotationX * 180 / Math.PI,
+      object.rotationY * 180 / Math.PI,
+      object.rotationZ * 180 / Math.PI,
     );
     part.setLocalScale(object.scaleX, object.scaleY, object.scaleZ);
     root.addChild(part);
@@ -172,7 +172,7 @@ export async function loadClassicArenaLayout(
     });
     entity.setLocalScale(width, height, depth);
     entity.setLocalPosition(x, elevation - height / 2, z);
-    entity.setLocalEulerAngles(0, -rotation * pc.math.RAD_TO_DEG, 0);
+    entity.setLocalEulerAngles(0, -rotation * 180 / Math.PI, 0);
     root.addChild(entity);
     if (!isFloor && !isBridge) {
       obstacles.push({ x, z, w: width + 1.0, d: depth + 1.0 });

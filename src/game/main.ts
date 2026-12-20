@@ -11,7 +11,11 @@ app.start();
 
 const mat = (color: string, metalness = 0.12, gloss = 0.35) => {
   const m = new pc.StandardMaterial();
-  m.diffuse = new pc.Color(color);
+  const hex = color.replace('#', '');
+  const r = parseInt(hex.slice(0, 2), 16) / 255;
+  const g = parseInt(hex.slice(2, 4), 16) / 255;
+  const b = parseInt(hex.slice(4, 6), 16) / 255;
+  m.diffuse = new pc.Color(r, g, b);
   m.metalness = metalness;
   m.gloss = gloss;
   m.update();

@@ -3,6 +3,7 @@ name: Publish Tanki Classic test build
 on:
   push:
     branches:
+      - master
       - feature/tanki-classic-playable-prototype
   workflow_dispatch:
 

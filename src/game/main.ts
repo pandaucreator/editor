@@ -1,4 +1,5 @@
 import * as pc from 'playcanvas';
+import { attachClassicTank, loadClassicArenaLayout } from './classicAssets';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#game')!;
 const app = new pc.Application(canvas, {
@@ -58,35 +59,33 @@ sun.addComponent('light', { type: 'directional', color: new pc.Color(1, 0.94, 0.
 sun.setEulerAngles(48, 28, 0);
 app.root.addChild(sun);
 
-box('Arena floor', new pc.Vec3(0, -0.55, 0), new pc.Vec3(64, 1, 64), groundMat);
-for (let i = -30; i <= 30; i += 5) {
-  box('Ground marking', new pc.Vec3(i, -0.035, 0), new pc.Vec3(0.035, 0.02, 60), mat('#92917a', 0, 0));
-  box('Ground marking', new pc.Vec3(0, -0.034, i), new pc.Vec3(60, 0.02, 0.035), mat('#92917a', 0, 0));
-}
+box('Arena base', new pc.Vec3(0, -0.7, 0), new pc.Vec3(100, 0.4, 100), groundMat);
 const obstacles: {x:number;z:number;w:number;d:number}[] = [];
-function obstacle(x:number,z:number,w:number,d:number,h=2.2) {
-  box('Arena obstacle', new pc.Vec3(x,h/2-0.05,z), new pc.Vec3(w,h,d), wallMat);
-  obstacles.push({x,z,w:w+1.8,d:d+1.8});
-}
-obstacle(0,-13,15,2.2,3.5); obstacle(-14,0,2.2,15,3); obstacle(14,1,2.2,15,3);
-obstacle(0,14,15,2.2,3); obstacle(-8,-7,4,4,2.4); obstacle(8,7,4,4,2.4);
-obstacle(-8,8,3,3,1.8); obstacle(8,-8,3,3,1.8);
-for (const [x,z] of [[-23,-22],[23,-22],[-23,22],[23,22]] as number[][]) {
-  box('Range tower', new pc.Vec3(x,2,z), new pc.Vec3(3,4,3), crateMat);
-}
+void loadClassicArenaLayout(app, app.root).then(layout => {
+  obstacles.splice(0, obstacles.length, ...layout);
+}).catch(error => console.warn('Classic Arena map unavailable; using the fallback base.', error));
 
 type Tank = { root: pc.Entity; turret: pc.Entity; x:number; z:number; hp:number; cooldown:number; bot:boolean; alive:boolean; respawn:number };
 function makeTank(x:number,z:number,bot=false): Tank {
   const root = new pc.Entity(bot ? 'Training bot' : 'Player tank');
   root.setPosition(x,0,z); app.root.addChild(root);
-  box('Armoured hull',new pc.Vec3(0,0.72,0),new pc.Vec3(2.6,0.85,3.5),bot?enemyMat:playerMat,root);
-  box('Left track',new pc.Vec3(-1.42,0.42,0),new pc.Vec3(0.42,0.7,3.8),darkMat,root);
-  box('Right track',new pc.Vec3(1.42,0.42,0),new pc.Vec3(0.42,0.7,3.8),darkMat,root);
+
+  const hullFallback = new pc.Entity('Fallback hull');
+  root.addChild(hullFallback);
+  box('Armoured hull',new pc.Vec3(0,0.72,0),new pc.Vec3(2.6,0.85,3.5),bot?enemyMat:playerMat,hullFallback);
+  box('Left track',new pc.Vec3(-1.42,0.42,0),new pc.Vec3(0.42,0.7,3.8),darkMat,hullFallback);
+  box('Right track',new pc.Vec3(1.42,0.42,0),new pc.Vec3(0.42,0.7,3.8),darkMat,hullFallback);
+
   const turret = new pc.Entity('Rotating turret');
   turret.setPosition(0,1.18,0); root.addChild(turret);
-  cylinder('Turret ring',new pc.Vec3(0,0,0),new pc.Vec3(1.55,0.34,1.55),darkMat,turret);
-  box('Turret body',new pc.Vec3(0,0.22,0),new pc.Vec3(1.35,0.48,1.55),bot?enemyMat:turretMat,turret);
-  box('Smoky cannon',new pc.Vec3(0,0.22,-1.15),new pc.Vec3(0.28,0.28,2.6),darkMat,turret);
+  const turretFallback = new pc.Entity('Fallback turret');
+  turret.addChild(turretFallback);
+  cylinder('Turret ring',new pc.Vec3(0,0,0),new pc.Vec3(1.55,0.34,1.55),darkMat,turretFallback);
+  box('Turret body',new pc.Vec3(0,0.22,0),new pc.Vec3(1.35,0.48,1.55),bot?enemyMat:turretMat,turretFallback);
+  box('Smoky cannon',new pc.Vec3(0,0.22,-1.15),new pc.Vec3(0.28,0.28,2.6),darkMat,turretFallback);
+
+  const tint = bot ? new pc.Color(0.86,0.78,0.72) : new pc.Color(1,1,1);
+  void attachClassicTank(app, hullFallback, turretFallback, turret, tint);
   return {root,turret,x,z,hp:100,cooldown:0,bot,alive:true,respawn:0};
 }
 const player=makeTank(0,20);

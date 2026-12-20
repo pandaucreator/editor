@@ -47,6 +47,7 @@ export default defineConfig({
     // better-mangled output (the obfuscation plugin above runs on top).
     minify: 'terser',
     rollupOptions: {
+      input: { editor: 'index.html', game: 'game.html' },
       output: {
         // Hash-only names: the default `[name]-[hash]` would leak the module
         // map through the URLs alone, undoing the obfuscation above.
